@@ -118,7 +118,32 @@ local function work(id)
 	return "done"
 end
 
-ns.slicer = Logic.Slicer.new({ clock = now, budget = BUDGET_MS, work = work, maxWaiting = 40, waitTimeout = 15000 })
+-- An item the client could not load (failed or timed out) gets verdict false: left out of scores, no longer
+-- pending, and counted in the footer. A later run tries it again.
+local function failed(id)
+	if verdicts[id] == nil then
+		verdicts[id] = false
+	end
+end
+
+function ns.unreadable()
+	local n = 0
+	for _, v in pairs(verdicts) do
+		if v == false then
+			n = n + 1
+		end
+	end
+	return n
+end
+
+ns.slicer = Logic.Slicer.new({
+	clock = now,
+	budget = BUDGET_MS,
+	work = work,
+	maxWaiting = 40,
+	waitTimeout = 15000,
+	onFail = failed,
+})
 local driver = CreateFrame("Frame")
 ns.driver = driver
 local load = { runs = 0 }

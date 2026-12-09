@@ -962,10 +962,14 @@ function UI.Refresh(model)
 
 	if m.loading or not m.started then
 		footer.text:SetText(m.started and loadingText(m) or "Scoring starts in a moment.")
-	elseif res.filter == "open" then
-		footer.text:SetText(Logic.moreText(res.counts))
 	else
-		footer.text:SetText(("%d dungeons. Click a row to open it."):format(res.counts.all))
+		local line = res.filter == "open" and Logic.moreText(res.counts)
+			or ("%d dungeons. Click a row to open it."):format(res.counts.all)
+		local bad = ns.unreadable()
+		if bad > 0 then
+			line = ("%s  %d %s could not be read and are left out."):format(line, bad, bad == 1 and "item" or "items")
+		end
+		footer.text:SetText(line)
 	end
 
 	if res.filter == "open" and not m.loading and m.started and not Logic.anyUpgrade(res.rows) then
