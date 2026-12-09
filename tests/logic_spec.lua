@@ -172,6 +172,26 @@ describe("drop chances", function()
 	end)
 end)
 
+describe("Data/DropChances.lua", function()
+	it("loads and holds item, tenths pairs per npc", function()
+		local ns = {}
+		assert(loadfile("Data/DropChances.lua"))("DungeonUpgrades", ns)
+		assert.is_table(ns.DropChances)
+		local npcs = 0
+		for npc, flat in pairs(ns.DropChances) do
+			npcs = npcs + 1
+			assert.is_number(npc)
+			assert.equals(0, #flat % 2)
+			for i = 2, #flat, 2 do
+				assert.is_true(flat[i] >= 1 and flat[i] <= 1000)
+			end
+		end
+		assert.is_true(npcs > 100)
+		-- Shade of Eranikus: Dire Nail, 1550 of 5285 kills
+		assert.equals(293, Logic.chanceIndex(ns.DropChances)[5709][10828])
+	end)
+end)
+
 describe("slot groups", function()
 	it("pairs rings and trinkets, single slots otherwise", function()
 		assert.same({ "finger", 2 }, { Logic.slotGroup(11) })

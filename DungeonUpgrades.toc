@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Dungeon Upgrades
-## Notes: Lists the dungeon boss drops and dungeon quest rewards that are upgrades for the specs Cheap Upgrades follows, for the dungeons your level is right for (/dup).
+## Notes: Ranks every dungeon by the expected upgrade per run for the specs Cheap Upgrades follows, from Wowhead drop chances and dungeon quest rewards (/dup).
 ## Author: ParogDev
 ## Version: @project-version@
 ## OptionalDeps: CheapUpgrades, ForeverDungeonJournal
@@ -11,6 +11,7 @@
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10_Blue
 ## AddonCompartmentFunc: DungeonUpgrades_OnAddonCompartmentClick
 
+Data\DropChances.lua
 Logic.lua
 Adapter.lua
 UI.lua
