@@ -14,6 +14,7 @@ Logic.AXIS_LO, Logic.AXIS_HI = 10, 60
 Logic.HIT_GAP = 2
 Logic.SOON = 3 -- "Open now" also lists the dungeons that open within this many levels
 Logic.TRASH_CHANCE = 0.01 -- a trash drop with no Wowhead figure
+Logic.RARE_CHANCE = 0.0025 -- a boss with Wowhead data that does not list the item: under the 0.5% cut
 Logic.EST_SHARE = 1 / 3 -- a score gets "~" when more than this share of it rests on estimated chances
 Logic.NEW_PCT = 100 -- an item for an empty slot (Cheap Upgrades gives no percentage)
 Logic.PCT_CAP = 100 -- one item never adds more than this percentage to a score
@@ -315,6 +316,11 @@ function Logic.chance(index, boss, itemID)
 	if boss.trash then
 		return Logic.TRASH_CHANCE, true
 	end
+	if known then
+		-- The boss has Wowhead data and this item is not in it: the collector keeps only drops of 0.5% or more,
+		-- so the item is rarer than that. 1/N would turn it into a 20-30% drop.
+		return Logic.RARE_CHANCE, true
+	end
 	return 1 / math.max(1, #boss.items), true
 end
 
@@ -391,7 +397,7 @@ function Logic.scoreDungeon(d, key, verdict)
 			local v = verdict(item.id)
 			if v == nil then
 				pending = pending + 1
-			else
+			elseif v then -- false: the client could not load the item; it is left out, not pending
 				local s = v[key]
 				if upgradeOf(s) then
 					m = m + 1
@@ -461,7 +467,7 @@ function Logic.questBest(d, key, verdict, faction, done)
 				local v = verdict(item.id)
 				if v == nil then
 					pending = pending + 1
-				elseif upgradeOf(v[key]) then
+				elseif v and upgradeOf(v[key]) then
 					local pct = Logic.scorePct(v[key].pct)
 					if not best or pct > best then
 						best = pct
@@ -746,6 +752,7 @@ function Slicer.new(opts)
 	s.work = opts.work
 	s.maxWaiting = opts.maxWaiting or 40
 	s.waitTimeout = opts.waitTimeout or 15000
+	s.onFail = opts.onFail
 	s:reset({})
 	return s
 end
@@ -787,6 +794,9 @@ function Slicer:fail(id)
 		self.waiting[id] = nil
 		self.nWaiting = self.nWaiting - 1
 		self.failed = self.failed + 1
+		if self.onFail then
+			self.onFail(id)
+		end
 	end
 end
 
@@ -844,6 +854,9 @@ function Slicer:step()
 			end
 		elseif r == "fail" then
 			self.failed = self.failed + 1
+			if self.onFail then
+				self.onFail(id)
+			end
 		else
 			self.doneCount = self.doneCount + 1
 		end

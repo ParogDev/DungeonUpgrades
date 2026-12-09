@@ -152,7 +152,8 @@ describe("drop chances", function()
 	it("uses Wowhead's figure, else 1 of the boss's items, else 1% for trash", function()
 		local boss = { npc = 101, items = { {}, {}, {}, {} } }
 		assert.same({ 0.3, false }, { Logic.chance(index, boss, 2) })
-		assert.same({ 0.25, true }, { Logic.chance(index, boss, 77) })
+		-- the boss has data but not this item: it is under the collector's 0.5% cut, not 1 in 4
+		assert.same({ 0.0025, true }, { Logic.chance(index, boss, 77) })
 		assert.same({ 0.25, true }, { Logic.chance(index, { items = boss.items }, 2) })
 		assert.same({ 0.01, true }, { Logic.chance(index, { trash = true, items = boss.items }, 2) })
 	end)
@@ -233,6 +234,16 @@ describe("scoreDungeon", function()
 		assert.is_true(s.counted[d.bosses[1].items[2]])
 		assert.is_nil(s.counted[d.bosses[1].items[1]])
 		assert.is_false(s.est)
+	end)
+	it("leaves out an item the client could not load, without counting it as pending", function()
+		local d = dungeon({ { name = "A", items = { item(1, 0.3, false), item(2, 0.5, false) } } })
+		local V = { [1] = up(10, 10), [2] = false }
+		local s = Logic.scoreDungeon(d, "CAT", function(id)
+			return V[id]
+		end)
+		assert.equals(0, s.pending)
+		assert.near(3, s.score, 1e-9)
+		assert.equals(1, s.m)
 	end)
 	it("counts the best two for rings and trinkets", function()
 		local d = dungeon({
@@ -520,7 +531,12 @@ describe("Slicer", function()
 		s:wake(1)
 		assert.equals(2, s:step()) -- 1 done, then 3 waits
 		assert.same({ 1, 3 }, { s:progress() })
+		local reported = {}
+		s.onFail = function(id)
+			reported[#reported + 1] = id
+		end
 		s:fail(2)
+		assert.same({ 2 }, reported)
 		loaded[3] = true
 		s:wake(3)
 		s:step()

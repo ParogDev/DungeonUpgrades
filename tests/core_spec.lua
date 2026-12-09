@@ -118,7 +118,8 @@ describe("Core", function()
 		local sum = DungeonUpgradesDB.summary
 		assert.equals(22, sum.level)
 		assert.same(
-			{ "Wailing Caverns ~+4.4% (2 of 2, open): Leggings of the Fang 2.4, Cobrahn's Grasp 2.0" },
+			-- Cobrahn has Wowhead data without his Grasp: a rare 0.25% estimate, not 1 of his 2 items
+			{ "Wailing Caverns +2.4% (2 of 2, open): Leggings of the Fang 2.4, Cobrahn's Grasp 0.0" },
 			sum.specs.CAT
 		)
 		assert.same({}, sum.specs.RESTO) -- the staff is a quest reward: never in the per-run score
