@@ -18,7 +18,8 @@
 // so are the world drops that share it, which sit far below 0.5%.
 //
 // Polite by design: 3 requests at a time, 250 ms apart. A 403, 405 or 429 (the site's rate limit) pauses every
-// worker for a minute, longer each time, and the page is asked again after the pause.
+// worker for a minute, longer each time, and the page is asked again after the pause. The limit arrived after
+// about 100 pages at that pace (2026-12-09); DUDrops.start(ids, { concurrency: 1, pauseMs: 1500 }) stays under it.
 (function () {
 	const CONCURRENCY = 3;
 	const PAUSE_MS = 250;
@@ -109,14 +110,15 @@
 				line = npc + ":!" + String(e && e.message).replace(/[\s:;,]+/g, "_").slice(0, 40);
 			}
 			state.lines[npc] = line;
-			await sleep(PAUSE_MS);
+			await sleep(state.pause);
 		}
 		state.running--;
 	}
 
-	function run(npcs) {
+	function run(npcs, opts) {
 		state.queue = npcs.slice();
-		const n = Math.min(CONCURRENCY, npcs.length);
+		state.pause = (opts && opts.pauseMs) || PAUSE_MS;
+		const n = Math.min((opts && opts.concurrency) || CONCURRENCY, npcs.length);
 		state.running += n;
 		for (let k = 0; k < n; k++) worker();
 	}
@@ -128,16 +130,16 @@
 	}
 
 	window.DUDrops = {
-		start(npcs) {
+		start(npcs, opts) {
 			state.lines = {};
 			state.total = npcs.length;
-			run(npcs);
+			run(npcs, opts);
 			return "started " + npcs.length;
 		},
-		retry() {
+		retry(opts) {
 			const ids = failedIds();
 			ids.forEach((id) => delete state.lines[id]);
-			run(ids);
+			run(ids, opts);
 			return "retrying " + ids.length;
 		},
 		status() {
