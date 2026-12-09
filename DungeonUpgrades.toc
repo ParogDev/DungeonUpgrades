@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Dungeon Upgrades
+## Notes: Lists the dungeon boss drops and dungeon quest rewards that are upgrades for the specs Cheap Upgrades follows, for the dungeons your level is right for (/dup).
+## Author: ParogDev
+## Version: @project-version@
+## OptionalDeps: CheapUpgrades, ForeverDungeonJournal
+## SavedVariables: DungeonUpgradesDB
+## X-Game: forever
+## X-Website: https://github.com/ParogDev/DungeonUpgrades
+## X-License: MIT
+## IconTexture: Interface\Icons\INV_Misc_Bag_10_Blue
+## AddonCompartmentFunc: DungeonUpgrades_OnAddonCompartmentClick
+
+Logic.lua
+Adapter.lua
+UI.lua
+Core.lua
