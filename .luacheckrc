@@ -21,7 +21,8 @@ else
 	-- CI in this repo runs standalone: every global the addon touches must be here.
 	read_globals = {
 		"CreateFrame", "C_AddOns", "C_Timer", "C_Item", "GetBuildInfo", "WOW_PROJECT_ID", "date", "UnitLevel",
-		"UnitClass", "UnitFactionGroup", "hooksecurefunc", "tinsert", "UIParent", "GameTooltip",
+		"UnitClass", "UnitFactionGroup", "hooksecurefunc", "tinsert", "UIParent", "GameTooltip", "debugprofilestop",
+		"C_QuestLog",
 		"GameFontNormal", "GameFontNormalLarge", "GameFontNormalSmall", "GameFontHighlight", "GameFontHighlightSmall",
 	}
 end
@@ -50,4 +51,5 @@ globals = {
 }
 
 files["tests/"] = { std = "+busted", globals = { "DungeonUpgrades", "DungeonUpgradesDB", "_G" } }
+files["Data/DropChances.lua"] = { max_line_length = false }
 exclude_files = { ".luacheckrc", ".release/" }
