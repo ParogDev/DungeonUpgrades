@@ -96,8 +96,12 @@ function ns.linkOf(id)
 	return link
 end
 
+-- Scored in this run. A restart (Cheap Upgrades evaluated again) scores every item afresh, but the previous
+-- verdicts stay shown until each is replaced, so the list does not empty out.
+local fresh = {}
+
 local function work(id)
-	if verdicts[id] then
+	if fresh[id] then
 		return "done"
 	end
 	local link = cachedLink(id)
@@ -107,6 +111,7 @@ local function work(id)
 	end
 	local t0 = now()
 	verdicts[id] = A.verdicts(link)
+	fresh[id] = true
 	local ms = now() - t0
 	ns.scoreCalls = (ns.scoreCalls or 0) + 1
 	ns.scoreMs = (ns.scoreMs or 0) + ms
@@ -236,8 +241,8 @@ function ns.start(why)
 	end
 	local specs, class = A.specs()
 	local ids = Logic.workOrder(list, UnitLevel("player") or 1, Logic.specsOf(specs, class))
-	for k in pairs(verdicts) do
-		verdicts[k] = nil
+	for k in pairs(fresh) do
+		fresh[k] = nil
 	end
 	ns.scoreCalls, ns.scoreMs = 0, 0
 	load.runs = load.runs + 1

@@ -129,6 +129,8 @@ describe("Core", function()
 		mock.runTimers()
 		assert.equals(2, ns.load.runs)
 		assert.equals("evaluate", ns.load.startedBy)
+		assert.equals(0, ns.compute().result.pending) -- the old verdicts stay shown while rescoring
+		assert.is_false(ns.slicer:finished())
 		runLoader(ns)
 		assert.is_true(ns.slicer:finished())
 	end)
