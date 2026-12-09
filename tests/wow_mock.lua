@@ -64,6 +64,18 @@ function M.install()
 		end
 	end
 	_G.date = os.date
+	-- a clock that moves 0.1 ms per reading and 16 ms per frame (M.update)
+	M.clock = 0
+	_G.debugprofilestop = function()
+		M.clock = M.clock + 0.1
+		return M.clock
+	end
+	M.completed = {}
+	_G.C_QuestLog = {
+		IsQuestFlaggedCompleted = function(id)
+			return M.completed[id] == true
+		end,
+	}
 	_G.CheapUpgrades = nil
 	_G.ForeverDungeonJournal_NS = nil
 	_G.DungeonUpgrades = nil
@@ -103,12 +115,26 @@ function M.journal(db, levels)
 	return _G.ForeverDungeonJournal_NS
 end
 
-function M.loadAddon()
+-- chances: what Data/DropChances.lua would set (nil = the file is missing).
+function M.loadAddon(chances)
 	local ns = {}
+	ns.DropChances = chances
 	for _, file in ipairs({ "Logic.lua", "Adapter.lua", "Core.lua" }) do
 		assert(loadfile(file))("DungeonUpgrades", ns)
 	end
 	return ns
+end
+
+-- Runs n frames of every OnUpdate script (the loader's driver), 16 ms apart.
+function M.update(n)
+	for _ = 1, n or 1 do
+		M.clock = M.clock + 16
+		for _, f in ipairs(M.frames) do
+			if f._OnUpdate then
+				f._OnUpdate(f, 0.016)
+			end
+		end
+	end
 end
 
 function M.fire(event, ...)

@@ -1,3 +1,5 @@
 .luacheckcache
 *.zip
 .release/
+# raw browser output of tools/collect_drops.js; Data/DropChances.lua is what ships
+tools/drops-raw*.txt

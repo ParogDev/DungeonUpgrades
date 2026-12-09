@@ -88,7 +88,8 @@ function A.specs()
 	return out, class
 end
 
--- Verdicts for one item link, per followed spec key: { [key] = { state, pct, reqLevel } }.
+-- Verdicts for one item link, per followed spec key: { [key] = { state, pct, reqLevel, slot } }. slot is Cheap
+-- Upgrades' slot number (its Scoring.SLOTS: 11/12 rings, 13/14 trinkets, 16/17 the hands).
 function A.verdicts(link)
 	local cu = _G.CheapUpgrades
 	local ok, list = pcall(cu.WatchedInfo, cu, link)
@@ -100,7 +101,12 @@ function A.verdicts(link)
 		local key = e.ctx and e.ctx.spec and e.ctx.spec.key
 		local info = e.info
 		if key and type(info) == "table" then
-			out[key] = { state = info.state, pct = info.pct, reqLevel = info.reqLevel }
+			out[key] = {
+				state = info.state,
+				pct = info.pct,
+				reqLevel = info.reqLevel,
+				slot = type(info.slot) == "number" and info.slot or nil,
+			}
 		end
 	end
 	return out
@@ -133,6 +139,15 @@ function A.openInJournal(itemID)
 		end
 	end
 	return false
+end
+
+-- Whether the character has finished a quest (its reward is then no longer on offer).
+function A.questDone(id)
+	if type(C_QuestLog) ~= "table" or type(C_QuestLog.IsQuestFlaggedCompleted) ~= "function" then
+		return false
+	end
+	local ok, done = pcall(C_QuestLog.IsQuestFlaggedCompleted, id)
+	return ok and done == true
 end
 
 function A.addonVersion(name)
